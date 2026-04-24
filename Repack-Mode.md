@@ -46,6 +46,8 @@ All sidecar files must be distributed alongside the exe.
 
 For distribution on file hosts with upload size caps (e.g. a 2 GB limit), `--max-part-size-mb MB` splits `base_game.bin` into fixed-size parts named `<name>_base_game.bin.001`, `.002`, ... at build time. The installer reads across parts seamlessly — end users just have to place all `.NNN` files in the same folder as the exe. If any part is missing at install time, the installer displays which part number is missing.
 
+A CRC32 of every part is embedded in the metadata and verified before decompression starts. If a part is corrupted in transit or partially downloaded, the installer refuses to proceed and tells the user exactly which part number to re-download, instead of failing with a cryptic mid-decompression error.
+
 ---
 
 ## Optional Components
