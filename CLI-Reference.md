@@ -158,6 +158,7 @@ Each `--component` is a JSON object:
 | `--component JSON` | — | Add an optional component (repeatable; see above) |
 | `--no-uninstaller` | — | Omit the uninstaller and Add/Remove Programs registration |
 | `--split-bin` | auto | Force the base game archive into a `base_game.bin` sidecar even below the 3.5 GB auto-split threshold |
+| `--max-part-size-mb MB` | `0` | Split `base_game.bin` into `.001`, `.002`, ... parts of this size in MB (0 = no split) |
 | `--save-project FILE` | — | Save resolved settings to a `.xpr` after building |
 
 ### Project file commands

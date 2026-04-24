@@ -19,9 +19,10 @@
 - **Solid archive** — entire game directory compressed into an XPACK01 blob using XZ/LZMA2 or Zstandard
 - **Two codecs** — LZMA (`lzma`) and Zstandard (`zstd`); selectable per project
 - **Multi-threaded compression** — MT encoder for both codecs; thread count derived automatically from CPU core count at runtime
-- **Optional components** — extra folders offered as checkboxes or radio-button groups during install; each group has an enable/disable toggle; components can declare dependencies on other components; a per-component flag shows an antivirus / Smart App Control warning when that component is selected
+- **Optional components** — extra folders offered as checkboxes or radio-button groups during install; each group has an enable/disable toggle; components can declare dependencies on other components (transitive chains supported); per-component download size shown next to each label; a per-component flag shows an antivirus / Smart App Control warning when that component is selected
 - **External component sidecars** — per-component toggle to store a component's compressed stream in a separate `.bin` file distributed alongside the installer exe; components sharing the same group are written into the same sidecar
 - **Large game support** — archives exceeding 3.5 GB auto-split into a `base_game.bin` sidecar alongside the exe (configurable threshold; also controllable via `--split-bin`); the 4 GB exe size limit is never reached regardless of game size
+- **Multi-part bin splitting** — `--max-part-size-mb N` splits `base_game.bin` into `.001`, `.002`, ... parts of size N MB for distribution on file hosts with upload caps; installer seamlessly reads across parts with a single-file experience
 - **Multi-threaded installation** — LZMA installer uses `lzma_stream_decoder_mt` to decompress across all available cores; respects the "Reduce system load" checkbox
 - **Silent install** — `/S` flag runs a completely headless install with no UI; combines with `/D=PATH` to set the install directory from the command line
 - **Repair / reinstall detection** — installer detects an existing install and offers a Repair or Reinstall option; repair re-extracts only files that fail CRC verification

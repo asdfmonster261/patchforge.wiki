@@ -42,6 +42,10 @@ Archives exceeding 3.5 GB auto-split into a `base_game.bin` sidecar alongside th
 
 All sidecar files must be distributed alongside the exe.
 
+### Multi-part splits
+
+For distribution on file hosts with upload size caps (e.g. a 2 GB limit), `--max-part-size-mb MB` splits `base_game.bin` into fixed-size parts named `<name>_base_game.bin.001`, `.002`, ... at build time. The installer reads across parts seamlessly — end users just have to place all `.NNN` files in the same folder as the exe. If any part is missing at install time, the installer displays which part number is missing.
+
 ---
 
 ## Optional Components
@@ -50,6 +54,8 @@ Each component is a folder of files merged on top of the base game during instal
 
 - **Checkboxes** — when the group field is blank (independent, togglable)
 - **Group header + radio buttons** — when two or more components share the same group name; the group header is a checkbox that enables or disables the whole group, and the radio buttons beneath it are mutually exclusive within the group
+
+Each component's uncompressed size is displayed next to its label (e.g. `"High-res textures  (2.1 GB)"`). Radio group headers show `"(up to X.X GB)"` — the largest option in the group, since only one is ever installed.
 
 Components can declare `requires` dependencies on other components (by 1-based index); the installer auto-enables required components and greys out unavailable ones. Transitive chains (A requires B requires C) are fully resolved — checking A automatically pulls in B and C. Components with `sac_warning: true` display an amber warning banner when selected, useful for components that may trigger antivirus or Windows Smart App Control. Components with `external: true` are stored in a separate `.bin` sidecar file; all components sharing the same group go into the same sidecar.
 
