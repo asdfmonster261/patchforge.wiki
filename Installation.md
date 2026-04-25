@@ -30,10 +30,3 @@ PatchForge picks the right subdirectory at runtime via `sys.platform`, so no man
 ```bash
 patchforge --help
 ```
-
-## Rebuilding engine binaries
-
-The prebuilt binaries above are sufficient for normal use. If you need to rebuild them (e.g., after updating an engine's upstream source):
-
-- **Linux:** rebuild each engine from `source_code/` using its native Makefile, drop the result into `engines/linux-x64/`.
-- **Windows binaries (cross-compiled from Linux):** run `engines/build_win.sh`. The script clones sisong's forks of HDiffPatch's seven sibling deps into `engines/_build/`, invokes the upstream Makefiles with MinGW-w64, strips, and stages outputs into `engines/win-x64/`. Requires `mingw-w64` and `git`.
