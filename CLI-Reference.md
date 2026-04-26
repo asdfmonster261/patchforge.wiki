@@ -67,6 +67,10 @@ patchforge build ... --patch-exe-name "MyGame_Update_Nov2025"
 | `--backup-at MODE` | `same_folder` | `disabled` \| `same_folder` \| `custom` |
 | `--backup-path DIR` | — | Backup directory (used when `--backup-at custom`) |
 | `--save-project FILE` | — | Save resolved settings to a `.xpm` after building |
+| `--check` | off | Validate inputs and resolved settings, then exit without invoking the engine |
+| `--quiet` / `-q` | off | Suppress progress output (errors still go to stderr); mutually exclusive with `--verbose` |
+| `--verbose` / `-v` | off | Verbose output (reserved for future debug logging); mutually exclusive with `--quiet` |
+| `--json` | off | Emit a single JSON result object on stdout (implies `--quiet` for progress) |
 
 ### Project file commands
 
@@ -160,6 +164,10 @@ Each `--component` is a JSON object:
 | `--split-bin` | auto | Force the base game archive into a `base_game.bin` sidecar even below the 3.5 GB auto-split threshold |
 | `--max-part-size-mb MB` | `0` | Split `base_game.bin` into `.001`, `.002`, ... parts of this size in MB (0 = no split) |
 | `--save-project FILE` | — | Save resolved settings to a `.xpr` after building |
+| `--check` | off | Validate inputs and resolved settings, then exit without invoking the engine |
+| `--quiet` / `-q` | off | Suppress progress output (errors still go to stderr); mutually exclusive with `--verbose` |
+| `--verbose` / `-v` | off | Verbose output (reserved for future debug logging); mutually exclusive with `--quiet` |
+| `--json` | off | Emit a single JSON result object on stdout (implies `--quiet` for progress) |
 
 ### Project file commands
 
@@ -167,3 +175,50 @@ Each `--component` is a JSON object:
 patchforge new-repack-project --output installer.xpr --app-name "My Game" --compression max
 patchforge show-repack-project installer.xpr
 ```
+
+---
+
+## Scripting
+
+### Exit codes
+
+The CLI uses distinct exit codes so scripts can branch on outcome class:
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success |
+| `1` | Generic / unspecified runtime error |
+| `2` | Argparse usage error (unknown flag, missing required value, mutually-exclusive group conflict, etc.) |
+| `3` | Input error: missing file/dir, malformed project file, malformed `--component` JSON, or any failure validating user-supplied data |
+| `4` | Build error: engine ran but produced an error or non-zero output |
+
+### `--check` and `--json` for scripted use
+
+```bash
+# Validate without building
+if patchforge build --project app.xpm --check --quiet; then
+    echo "settings ok"
+fi
+
+# Capture resolved settings as JSON
+patchforge build --project app.xpm --check --json | jq .
+# {"success": true, "checked": true, "app_name": "My Game", ...}
+
+# Run a build and post-process the result
+result=$(patchforge build --project app.xpm --json)
+output=$(echo "$result" | jq -r .output_path)
+echo "Built: $output"
+```
+
+In `--json` mode the CLI emits exactly one JSON object on stdout, and the exit code still reflects success/failure (so scripts can choose to branch on either the JSON `success` field or the exit code).
+
+### Tab completion (optional)
+
+`argcomplete` provides bash/zsh/fish completion for subcommands and `--engine` / `--codec` choice lists. Install it once and register the completer in your shell rc file:
+
+```bash
+pip install argcomplete
+eval "$(register-python-argcomplete patchforge)"
+```
+
+PatchForge's CLI is wired up to use argcomplete if it's available; if it isn't installed, the autocomplete call is a silent no-op and nothing else changes.

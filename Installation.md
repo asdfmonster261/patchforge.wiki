@@ -4,6 +4,7 @@
 
 - Python 3.10+
 - PySide6 ≥ 6.5.0 (GUI only; CLI works without it)
+- `crcmod` ≥ 1.7 (C-accelerated CRC32C; auto-installed by `pip install -e .`)
 - Linux **or** Windows x64 build host (outputs are Windows executables either way)
 - On Linux: `xz` and `zstd` CLIs (for repack compression; already present on most distros)
 - On Windows: nothing extra — `xz.exe` and `zstd.exe` are bundled in `engines/win-x64/`
@@ -30,3 +31,14 @@ PatchForge picks the right subdirectory at runtime via `sys.platform`, so no man
 ```bash
 patchforge --help
 ```
+
+## Optional: shell tab-completion
+
+PatchForge's CLI works with [`argcomplete`](https://kislyuk.github.io/argcomplete/) for bash/zsh/fish subcommand and choice-list completion. The CLI auto-detects argcomplete at runtime — install it once and register the completer in your shell rc:
+
+```bash
+pip install argcomplete
+eval "$(register-python-argcomplete patchforge)"
+```
+
+If argcomplete isn't installed, the CLI continues to work normally with no completion.

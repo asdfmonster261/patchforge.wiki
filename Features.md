@@ -39,4 +39,9 @@
 - **Metadata fields** — app note, copyright, contact, company info, custom window title, custom output exe name/version
 - **Drag-and-drop** — drop folders and files directly onto path fields in the GUI
 - **x64 and x86 stubs** — target both 32-bit and 64-bit Windows installs
+- **Linux and Windows x64 build hosts** — same code path on both; `sys.platform` selects the right engine binaries at runtime
 - **GUI + CLI** — dark-themed PySide6 GUI when run with no arguments; full CLI for both patch and repack modes
+- **Keyboard shortcuts** — Ctrl+B build, Ctrl+N new project, Ctrl+O load project, Ctrl+S save project
+- **Window state persistence** — window size, splitter ratio, and active mode tab are saved across sessions
+- **Build-output log** — colour-coded per-step progress with an in-progress build prompt before window close, a Clear Log button, and consecutive runs preserved with separators between them
+- **Scripting friendly** — `--check` validates settings without building, `--json` emits machine-readable results, `--quiet` suppresses progress, distinct exit codes (0/3/4) signal outcome class; see [[CLI-Reference#scripting]]
