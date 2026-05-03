@@ -18,10 +18,18 @@ cd patchforge
 pip install -e .
 ```
 
+For Steam archive mode (downloads, polling, BBCode posts), add the optional `archive` extra:
+
+```bash
+pip install -e ".[archive]"
+```
+
+The `archive` extra pulls in `steam[client]`, `gevent`, `py7zr`, `requests-toolbelt`, `origamibot`, `discord-webhook`, `privatebinapi`, `qrcode`, and `zstandard`.  Patch-mode and repack-mode work without it.
+
 The repository ships with prebuilt engine binaries for both platforms:
 
-- `engines/linux-x64/{hdiffz, hpatchz, jdiff, jptch, xdelta3}` — statically linked, run on any x86-64 Linux.
-- `engines/win-x64/{hdiffz.exe, hpatchz.exe, jdiff.exe, jptch.exe, xdelta3.exe}` — built with MinGW-w64, depend only on `KERNEL32.dll` and `msvcrt.dll`.
+- `engines/linux-x64/{hdiffz, hpatchz, jdiff, jptch}` — statically linked, run on any x86-64 Linux.
+- `engines/win-x64/{hdiffz.exe, hpatchz.exe, jdiff.exe, jptch.exe}` — built with MinGW-w64, depend only on `KERNEL32.dll` and `msvcrt.dll`.
 - `engines/win-x64/{xz.exe, liblzma.dll, zstd.exe}` — vendored from the official tukaani-project/xz and facebook/zstd Windows releases so repack mode works on Windows without any system-level install.
 
 PatchForge picks the right subdirectory at runtime via `sys.platform`, so no manual configuration is required when switching hosts.
@@ -34,7 +42,7 @@ patchforge --help
 
 ## Optional: shell tab-completion
 
-PatchForge's CLI works with [`argcomplete`](https://kislyuk.github.io/argcomplete/) for bash/zsh/fish subcommand and choice-list completion. The CLI auto-detects argcomplete at runtime — install it once and register the completer in your shell rc:
+PatchForge's CLI works with [`argcomplete`](https://kislyuk.github.io/argcomplete/) for bash/zsh/fish subcommand and choice-list completion.  The CLI auto-detects argcomplete at runtime — install it once and register the completer in your shell rc:
 
 ```bash
 pip install argcomplete

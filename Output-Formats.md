@@ -19,9 +19,9 @@
 The shape of the **patch data** block depends on the engine:
 
 - **HDiffPatch** uses its native upstream container directly — the bytes are whatever `hdiffz` produced (single-file diff or `TDirPatcher` directory diff). The applier in `hdiffpatch_stub.c` hands the buffer straight to upstream HDiffPatch APIs.
-- **xdelta3** and **JojoDiff** wrap their per-file engine patches in a **PFMD container** for directory-mode patches (the dominant case). Single-file mode passes the raw engine output through unchanged.
+- **JojoDiff** wraps its per-file engine patches in a **PFMD container** for directory-mode patches (the dominant case). Single-file mode passes the raw engine output through unchanged.
 
-### PFMD container (xdelta3 / JojoDiff directory mode)
+### PFMD container (JojoDiff directory mode)
 
 ```
 [ magic "PFMD"        4 bytes ]

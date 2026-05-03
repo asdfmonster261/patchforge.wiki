@@ -41,7 +41,7 @@ patchforge build ... --patch-exe-name "MyGame_Update_Nov2025"
 | `--window-title TEXT` | — | Title bar text of the patcher window (defaults to app name) |
 | `--patch-exe-name STEM` | — | Output exe filename stem (default: auto from app name + version) |
 | `--patch-exe-version VER` | — | Informational version string for the patch exe (e.g. `1.0.0.0`) |
-| `--engine ENGINE` | `hdiffpatch` | `hdiffpatch` \| `xdelta3` \| `jojodiff` |
+| `--engine ENGINE` | `hdiffpatch` | `hdiffpatch` \| `jojodiff` |
 | `--compression PRESET` | engine default | Compression preset key (see [[Engines-and-Presets]]) |
 | `--threads N` | `1` | Worker threads for patch generation |
 | `--quality LEVEL` | `max` | HDiffPatch compressor quality: `fast` / `normal` / `max` |
@@ -222,3 +222,35 @@ eval "$(register-python-argcomplete patchforge)"
 ```
 
 PatchForge's CLI is wired up to use argcomplete if it's available; if it isn't installed, the autocomplete call is a silent no-op and nothing else changes.
+
+---
+
+## `patchforge archive` — Steam archive mode
+
+Steam-side download / poll / upload pipeline.  Requires the optional `archive` extra (`pip install patchforge[archive]`).  See [[Archive-Mode]] for the full reference; the most-used subcommands are summarised here.
+
+```bash
+patchforge archive login                                          # one-shot QR / password
+patchforge archive download --project mygame.xarchive             # single pass over project apps
+patchforge archive download --project mygame.xarchive \
+    --restart-delay 1800                                          # poll every 30 min
+patchforge archive depot --app 4048390 --depot 4048391 \
+    --manifest 5520155637093182018                                # historical-build pull
+patchforge archive show-app 730                                   # raw product-info for one appid
+patchforge archive new-project --output mygame.xarchive
+patchforge archive show-project mygame.xarchive
+```
+
+### Subcommands
+
+| Subcommand | Purpose |
+|------------|---------|
+| `archive login` | QR code or password login.  Saves a refresh token to `archive_credentials.json`; subsequent commands reuse it. |
+| `archive logout` | Clear the saved refresh token (web API key + bot tokens are preserved). |
+| `archive show-app APPID...` | Print raw product-info for one or more app IDs (depots, branches, build IDs, DLC). |
+| `archive download` | The main workhorse — single-pass over `--app-ids` or polling driver over a `--project` of apps. |
+| `archive depot` | DepotDownloader-style historical pull of a single `(--app, --depot, --manifest)` triple. |
+| `archive new-project` | Create a fresh `.xarchive` JSON project. |
+| `archive show-project FILE` | Pretty-print a `.xarchive` to stdout (with `manifest_history` summary). |
+
+See [[Archive-Mode]] for every flag, the project-file schema, and the BBCode template format.

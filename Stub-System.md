@@ -1,15 +1,16 @@
 # Stub System
 
-Pre-built stubs live in `stub/prebuilt/`. They are compiled C programs that provide the UI and apply the embedded data at runtime.
+Pre-built stubs live in `stub/prebuilt/`.  They are compiled C programs that provide the UI and apply the embedded data at runtime.
 
 ## Update Patch stubs
 
 | File | Description |
 |------|-------------|
-| `hdiffpatch_x64.exe` / `_x86.exe` | HDiffPatch stub (LZMA2 only) |
-| `hdiffpatch_full_x64.exe` / `_x86.exe` | HDiffPatch stub + zlib + bzip2 |
-| `xdelta3_x64.exe` / `_x86.exe` | xdelta3 stub (DJW + LZMA secondary) |
+| `hdiffpatch_x64.exe` / `_x86.exe` | HDiffPatch stub (LZMA + LZMA2 only) |
+| `hdiffpatch_full_x64.exe` / `_x86.exe` | HDiffPatch stub + zlib + bzip2 (needed for any `_bzip2` preset) |
 | `jojodiff_x64.exe` / `_x86.exe` | JojoDiff stub |
+
+`exe_packager` picks BASIC vs FULL automatically based on the chosen compression preset — `_bzip2` / `_pbzip2` / `_zlib` / `_deflate` route to the FULL stub; everything else uses BASIC.
 
 ## Repack stubs
 
@@ -24,7 +25,7 @@ Requires MinGW-w64 cross-compilers.
 
 ```bash
 cd stub
-make                # x64 update-patch stubs (hdiffpatch, xdelta3, jojodiff)
+make                # x64 update-patch stubs (hdiffpatch, jojodiff)
 make win32          # x86 update-patch stubs
 make installer      # installer stubs (x64 + x86)
 make uninstaller    # uninstaller stubs (x64 + x86)
@@ -34,14 +35,14 @@ make deps           # Cross-compile zlib and bzip2 static libs
 make clean          # Remove all prebuilt stubs
 ```
 
-Full stubs are only needed when using `zip/*` or `bzip/*` compression in HDiffPatch. All other presets work with the standard stubs.
+Full stubs are only needed when using a `_bzip2` preset in HDiffPatch.  All other presets work with the standard stubs.
 
 ## Directory structure
 
 ```
 patchforge/
 ├── pyproject.toml
-├── engines/linux-x64/           # Linux diff binaries (hdiffz, xdelta3, jdiff, …)
+├── engines/linux-x64/           # Linux diff binaries (hdiffz, jdiff, …)
 ├── src/
 │   ├── cli/main.py              # CLI argument parser & commands
 │   └── core/
@@ -53,20 +54,37 @@ patchforge/
 │       ├── exe_packager.py      # Appends data + metadata to stub
 │       ├── pe_icon.py           # PE icon injection
 │       ├── verification.py      # CRC32C / MD5 / filesize
+│       ├── archive/             # Steam archive mode (see Archive-Mode page)
+│       │   ├── appinfo.py
+│       │   ├── bbcode.py
+│       │   ├── compress.py
+│       │   ├── credentials.py
+│       │   ├── download.py
+│       │   ├── notify.py
+│       │   ├── poll.py
+│       │   ├── runner.py
+│       │   ├── upload.py
+│       │   └── crack/
+│       │       ├── coldclient.py
+│       │       ├── gse.py
+│       │       └── unstub/      # vendored SteamStub unpackers
 │       └── engines/
 │           ├── base.py          # PatchEngine ABC
 │           ├── hdiffpatch.py
-│           ├── xdelta3.py
 │           ├── jojodiff.py
-│           └── dir_format.py    # PFMD container (xdelta3 / JojoDiff dir mode)
+│           └── dir_format.py    # PFMD container (JojoDiff dir mode)
 │   └── gui/
-│       ├── main_window.py       # PySide6 GUI (both modes)
+│       ├── main_window.py       # PySide6 GUI (all three modes)
+│       ├── archive_panel.py
+│       ├── archive_pages_*.py
+│       ├── archive_run_view.py
+│       ├── archive_worker.py
 │       └── theme.py             # Dark theme QSS
 └── stub/
     ├── Makefile
     ├── stub_common.h            # Shared UI, metadata parsing, patch reading
+    ├── path_safe.h              # Shared path-traversal validator
     ├── hdiffpatch_stub.c
-    ├── xdelta3_stub.c
     ├── jojodiff_stub.c
     ├── installer_stub.c         # XPACK01 installer stub (LZMA2 + Zstandard)
     ├── uninstaller_stub.c       # Standalone uninstaller stub
