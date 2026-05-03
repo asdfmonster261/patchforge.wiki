@@ -238,6 +238,9 @@ patchforge archive depot --app 4048390 --depot 4048391 \
     --manifest 5520155637093182018                                # historical-build pull
 patchforge archive show-app 730                                   # raw product-info for one appid
 patchforge archive new-project --output mygame.xarchive
+patchforge archive add-app     mygame.xarchive 730
+patchforge archive add-app     mygame.xarchive 4048390 --branch beta --platform linux
+patchforge archive remove-app  mygame.xarchive 730
 patchforge archive show-project mygame.xarchive
 ```
 
@@ -251,6 +254,8 @@ patchforge archive show-project mygame.xarchive
 | `archive download` | The main workhorse — single-pass over `--app-ids` or polling driver over a `--project` of apps. |
 | `archive depot` | DepotDownloader-style historical pull of a single `(--app, --depot, --manifest)` triple. |
 | `archive new-project` | Create a fresh `.xarchive` JSON project. |
+| `archive add-app PROJECT APPID [--branch NAME] [--platform {windows,linux,macos}]` | Append an app to an existing `.xarchive`.  Duplicate `app_id` → exit 3. |
+| `archive remove-app PROJECT APPID` | Drop an app from an existing `.xarchive`.  Missing `app_id` → exit 3.  Other state (`manifest_history` etc.) is preserved. |
 | `archive show-project FILE` | Pretty-print a `.xarchive` to stdout (with `manifest_history` summary). |
 
 See [[Archive-Mode]] for every flag, the project-file schema, and the BBCode template format.

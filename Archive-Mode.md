@@ -72,12 +72,21 @@ A `.xarchive` is plain JSON listing what to watch and how to handle each update.
 }
 ```
 
-Edit it by hand or use:
+Manage it via the CLI:
 
 ```bash
-patchforge archive new-project   --output my-mirror.xarchive
-patchforge archive show-project   my-mirror.xarchive
+patchforge archive new-project --output my-mirror.xarchive
+patchforge archive add-app     my-mirror.xarchive 730
+patchforge archive add-app     my-mirror.xarchive 4048390 --branch beta --platform linux
+patchforge archive remove-app  my-mirror.xarchive 730
+patchforge archive show-project my-mirror.xarchive
 ```
+
+`add-app` / `remove-app` mutate the existing `apps[]` array and save
+back through the normal project loader, so `manifest_history`,
+buildids, BBCode template, and run-time options are all preserved.
+You can also edit the JSON by hand, but the subcommands are
+schema-aware (duplicate add → exit 3, missing remove → exit 3).
 
 Each `apps[]` entry tracks one game.  When PatchForge processes a new build for that app, it shifts the entry's `current_buildid` into `previous_buildid` and appends a `ManifestRecord` per `(branch, platform, depot_id, manifest_gid)` to `manifest_history` so the build can be re-pulled later via `archive depot`.
 
@@ -273,7 +282,7 @@ The output layout is `<output_dir>/<app>_<depot>_<gid>/...` for the file tree pl
 
 The PatchForge GUI exposes the archive workflow as a third top-level tab.  Layout:
 
-- **Apps** — table of `appid` / branch / platform / current buildid / previous buildid / app name with add/remove/import buttons
+- **Apps** — table of `appid` / branch / platform / current buildid / previous buildid / app name with add/remove/import buttons (the same edits are also reachable via `patchforge archive add-app` / `remove-app`)
 - **Credentials** — Steam refresh-token status (with expiry colour), web API key, MultiUp / PrivateBin / Telegram / Discord fields
 - **BBCode** — the template editor described above
 - **Run options** — output dir, default platform, restart_delay, batch_size, max_retries, compression, language, archive password, volume size, max-concurrent-uploads, crack mode, force-download, log file
