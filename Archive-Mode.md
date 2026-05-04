@@ -182,16 +182,32 @@ The runner never gives up unless the user aborts (Ctrl-C / GUI Stop button).  Th
 ```bash
 patchforge archive download --project my-mirror.xarchive --crack coldclient
 patchforge archive download --project my-mirror.xarchive --crack gse
+patchforge archive download --project my-mirror.xarchive --crack all
 ```
 
-Two pre-packaged crack flows:
+Three pre-packaged crack flows:
 
-- **`coldclient`** — drops the ColdClientLoader emulator + `start_<game>.exe` launcher into the depot tree before compressing.
+- **`coldclient`** — drops the ColdClientLoader emulator + `start_<game>.exe` launcher into the depot tree before compressing.  **Windows only** — Linux/macOS runs skip this engine.
 - **`gse`** — runs the full Goldberg Steam Emulator deploy: SteamStub unpack via the vendored unpacker tree, DLL surgery to insert the right interface versions, achievement DB fetch via Steamworks Web API (requires `web_api_key` in credentials), DLC DB save/load, and all the CrackIdentity prompts (steam_id / username / language / listen_port).
+- **`all`** — generate both engines side-by-side.  On Windows produces both subdirs; on Linux/macOS collapses to `gse` only because ColdClient has no non-Windows variant.
+
+### Output layout
+
+Both engines share one combined output directory `gse_config_<appid>/` so a single archive carries both choices.  Inside, each engine gets its own subdir:
+
+```
+gse_config_<appid>/
+  emulator/      ← Goldberg deploy (gse)
+  coldclient/    ← ColdClientLoader deploy
+```
+
+End users pick whichever subtree they want and merge it onto their game install.  `--crack gse` populates only `emulator/`; `--crack coldclient` only `coldclient/`; `--crack all` populates both.
+
+When `--crack all` runs both engines for the same app, the canonical `steam_settings/` payload (DLCs, achievements, header, language list, configs.user.ini) is fetched **exactly once** and copied into each engine's expected location.  No duplicate API calls, no double prompts.
 
 Both modes integrate with the SteamStub unpacker tree under `src/core/archive/crack/unstub/` (vendored from upstream SteamArchiver — not modified here).  `--keepbind` / `--keepstub` / `--dumppayload` / `--dumpdrmp` / `--realign` / `--recalcchecksum` map to the unstub options.
 
-The chosen crack mode persists in the project file as `crack_mode` so a `.xarchive` carrying `"crack_mode": "coldclient"` runs the crack pipeline by default without `--crack` on the CLI.
+The chosen crack mode persists in the project file as `crack_mode` so a `.xarchive` carrying `"crack_mode": "all"` runs the dual-crack pipeline by default without `--crack` on the CLI.
 
 ---
 

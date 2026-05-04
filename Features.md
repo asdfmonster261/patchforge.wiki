@@ -40,7 +40,7 @@
 - **CM session keepalive** — the polling countdown sleeps via `gevent.sleep` so the Steam CM heartbeat greenlet keeps firing during long restart-delay windows; sessions don't time out across cycles
 - **Outage recovery** — `SessionDead` failures trigger a disconnect + relogin loop bounded by `--max-retries`; if both that *and* a follow-up restart-delay retry fail, an alert fires through whichever notify channels are configured (Telegram / Discord)
 - **Streaming PICS responses** — `query_app_info_batch` yields per-app updates as Steam's chunked responses arrive, so a 67-app poll renders a per-app progress bar instead of a single batch tick
-- **Crack pipeline** — optional `--crack coldclient` or `--crack gse` (Goldberg) wraps the download with the SteamStub unpacker tree and Goldberg emu deploy
+- **Crack pipeline** — optional `--crack {coldclient,gse,all}` wraps the download with the SteamStub unpacker tree and Goldberg emu deploy.  `all` generates both engines side-by-side (under `gse_config_<appid>/{emulator,coldclient}/`) and fetches DLCs/achievements only once across both
 - **MultiUp uploads** — push the resulting `.7z` archives to MultiUp.io, group multi-part archives under one MultiUp project, optionally consolidate the per-part download URLs into a single PrivateBin paste
 - **BBCode template editor** — full-featured editor with format toolbar (B/I/U/S, lists, links, sizes, spoilers, YouTube), 120-swatch colour picker, placeholder chips, and live preview that toggles between raw text and forum-rendered HTML
 - **Telegram + Discord notifications** — pre-build, post-build, or both; force-download warning included when applicable
