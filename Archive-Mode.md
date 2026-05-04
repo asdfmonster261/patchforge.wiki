@@ -330,10 +330,11 @@ The output layout is `<output_dir>/<app>_<depot>_<gid>/...` for the file tree pl
 
 The PatchForge GUI exposes the archive workflow as a third top-level tab.  Layout:
 
-- **Apps** — table of `appid` / branch / platform / current buildid / previous buildid / app name with add/remove/import buttons (the same edits are also reachable via `patchforge archive add-app` / `remove-app`)
+- **Apps** — table of `appid` / branch / platform / per-app crack / current buildid / previous buildid / app name with add/remove/import buttons (the same edits are also reachable via `patchforge archive add-app` / `remove-app`)
 - **Credentials** — Steam refresh-token status (with expiry colour), web API key, MultiUp / PrivateBin / Telegram / Discord fields
 - **BBCode** — the template editor described above
 - **Run options** — output dir, default platform, restart_delay, batch_size, max_retries, compression, language, archive password, volume size, max-concurrent-uploads, crack mode, force-download, log file
+- **Manifest history** — flat sortable table of every `ManifestRecord` accumulated across all apps (build / branch / platform / depot / manifest GID / time).  Filter dropdown narrows to one app.  "Pull selected build" fires the equivalent of `archive depot --app X --depot Y --manifest Z` in-process and routes the live depot pull through the same Live run tab the regular download uses
 - **Run** — start/stop button, stage strip (Poll / Download / Crack / Compress / Upload / Paste / Notify), per-file progress, app-info progress bar, build log
 
 The Run pane subscribes to the same `DownloadEvent` stream the CLI's live display uses, so progress is identical between the two.  File and upload panes clear automatically on each `(app, platform)` boundary so multi-app runs don't interleave.
