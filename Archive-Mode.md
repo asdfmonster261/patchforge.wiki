@@ -209,6 +209,38 @@ Both modes integrate with the SteamStub unpacker tree under `src/core/archive/cr
 
 The chosen crack mode persists in the project file as `crack_mode` so a `.xarchive` carrying `"crack_mode": "all"` runs the dual-crack pipeline by default without `--crack` on the CLI.
 
+### Per-app override
+
+Each `AppEntry` can carry its own `crack_mode` field that overrides the project default for that app only:
+
+```json
+{
+  "apps": [
+    {"app_id": 730,     "branch": "public"},
+    {"app_id": 4048390, "branch": "public", "crack_mode": "all"},
+    {"app_id": 12345,   "branch": "public", "crack_mode": "off"}
+  ],
+  "crack_mode": "gse"
+}
+```
+
+| `AppEntry.crack_mode` | Effect |
+|-----------------------|--------|
+| `""` (default) | Inherit `project.crack_mode` (and `--crack` flag) |
+| `"off"` | Skip the crack pipeline for this app even when the project default sets one |
+| `"gse"` / `"coldclient"` / `"all"` | Use that engine for this app regardless of project default |
+
+Resolution precedence: `AppEntry.crack_mode` > `--crack` CLI flag > `project.crack_mode` > none.
+
+Set the override at append time via the CLI:
+
+```bash
+patchforge archive add-app my-mirror.xarchive 4048390 --crack all
+patchforge archive add-app my-mirror.xarchive 12345   --crack off
+```
+
+Or edit the `Crack` column dropdown in the GUI Apps tab.
+
 ---
 
 ## Upload (MultiUp + PrivateBin)

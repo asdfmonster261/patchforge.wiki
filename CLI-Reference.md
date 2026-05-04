@@ -254,7 +254,7 @@ patchforge archive show-project mygame.xarchive
 | `archive download` | The main workhorse — single-pass over `--app-ids` or polling driver over a `--project` of apps. |
 | `archive depot` | DepotDownloader-style historical pull of a single `(--app, --depot, --manifest)` triple. |
 | `archive new-project` | Create a fresh `.xarchive` JSON project. |
-| `archive add-app PROJECT APPID [--branch NAME] [--platform {windows,linux,macos}]` | Append an app to an existing `.xarchive`.  Duplicate `app_id` → exit 3. |
+| `archive add-app PROJECT APPID [--branch NAME] [--platform {windows,linux,macos}] [--crack {off,gse,coldclient,all}]` | Append an app to an existing `.xarchive`.  Duplicate `app_id` → exit 3.  `--crack` sets a per-app override; `off` skips crack for this app even when the project default enables one. |
 | `archive remove-app PROJECT APPID` | Drop an app from an existing `.xarchive`.  Missing `app_id` → exit 3.  Other state (`manifest_history` etc.) is preserved. |
 | `archive show-project FILE` | Pretty-print a `.xarchive` to stdout (with `manifest_history` summary). |
 
